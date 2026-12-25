@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云枢造境工作室 · 玩家社区</title>
+<style>
+:root{--bg:#070d1a;--bg2:#0b1324;--card:#0f1b30;--line:rgba(148,163,184,.18);--text:#e6f1ff;--muted:#8fa3bf;--accent:#38bdf8;--accent2:#22d3ee;--danger:#f87171;--ok:#34d399;--warn:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,rgba(56,189,248,.16),transparent 60%),var(--bg);color:var(--text);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:1px solid transparent;border-radius:9px;padding:9px 18px;background:linear-gradient(120deg,#38bdf8,#22d3ee);color:#04121f;font-weight:700;transition:.2s}
+button:hover{filter:brightness(1.08)}
+button.secondary{background:transparent;color:var(--text);border-color:var(--line)}
+button.secondary:hover{background:rgba(148,163,184,.12)}
+button.danger{background:rgba(248,113,113,.14);color:#fca5a5;border-color:rgba(248,113,113,.4)}
+button.small{padding:4px 10px;font-size:12px;font-weight:600}
+input,textarea,select{width:100%;background:#0a1526;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit;outline:none}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical}
+a{color:var(--accent);text-decoration:none}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:rgba(148,163,184,.1);color:#cbd5e1}
+.tag.admin{color:#fde68a;border-color:rgba(251,191,36,.4)}
+.status{color:var(--ok);font-weight:600}
+.status.banned{color:var(--danger)}
+.device-chip{display:inline-block;padding:1px 8px;border-radius:6px;font-family:ui-monospace,Consolas,monospace;font-size:12px;background:rgba(56,189,248,.12);color:#7dd3fc;border:1px solid rgba(56,189,248,.25)}
+/* 顶栏 */
+header{position:sticky;top:0;z-index:50;background:rgba(7,13,26,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1080px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-size:18px;font-weight:800;letter-spacing:.5px;white-space:nowrap}
+.logo span{color:var(--accent)}
+nav.mainnav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+nav.mainnav button{background:transparent;color:var(--muted);border:0;padding:7px 13px;font-weight:600}
+nav.mainnav button.active,nav.mainnav button:hover{color:#fff;background:rgba(56,189,248,.12)}
+.userbox{display:flex;align-items:center;gap:10px;font-size:13px}
+#banBanner{display:none;background:rgba(248,113,113,.14);border-bottom:1px solid rgba(248,113,113,.35);color:#fecaca;padding:10px 18px;text-align:center;font-size:13px}
+main{max-width:1080px;margin:0 auto;padding:26px 18px 60px}
+.page{display:none;animation:fade .25s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:18px;margin:0 0 12px}
+h3{font-size:15px;margin:22px 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.panel{background:linear-gradient(180deg,rgba(17,30,53,.95),rgba(12,22,40,.95));border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.hero{padding:38px 26px;border-radius:20px;background:radial-gradient(500px 240px at 15% 10%,rgba(56,189,248,.25),transparent 70%),linear-gradient(135deg,#0e1d35,#0a1426);border:1px solid var(--line);margin-bottom:20px}
+.hero h1{font-size:30px}
+.feat{background:rgba(15,27,48,.9);border:1px solid var(--line);border-radius:14px;padding:18px}
+.feat b{display:block;margin-bottom:4px;color:#fff}
+/* 社区 */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:transparent;color:var(--muted);border:1px solid var(--line);padding:6px 14px;font-weight:600;border-radius:999px}
+.tabs button.active{background:rgba(56,189,248,.16);color:#fff;border-color:rgba(56,189,248,.5)}
+.post{background:rgba(15,27,48,.9);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px}
+.post-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.post-title{font-size:17px;font-weight:700;color:#fff;margin:0}
+.post-meta{color:var(--muted);font-size:12px;margin:4px 0 8px}
+.post-body{white-space:pre-wrap;color:#cbd5e1;margin-bottom:10px}
+.post-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pin{color:#fbbf24;font-weight:700;font-size:12px;border:1px solid rgba(251,191,36,.5);padding:0 7px;border-radius:999px}
+.cat-notice{color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.1)}
+.cat-work{color:#7dd3fc;border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.1)}
+.cat-help{color:#fca5a5;border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.1)}
+.cat-talk{color:#6ee7b7;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.1)}
+.replies{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.reply{padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.reply:last-child{border-bottom:0}
+.reply .who{font-weight:700;color:#e2e8f0}
+.reply-box{margin-top:10px;display:none;gap:8px;flex-direction:column}
+.reply-box.open{display:flex}
+.msg-item{background:rgba(10,21,38,.8);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.msg-item p{margin:6px 0 0;white-space:pre-wrap;color:#cbd5e1}
+.login-item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.login-item:last-child{border-bottom:0}
+/* 弹窗 */
+.modal-backdrop{display:none;position:fixed;inset:0;z-index:100;background:rgba(3,7,18,.78);align-items:center;justify-content:center;padding:18px;overflow:auto}
+.modal-backdrop.show{display:flex}
+.modal{width:100%;max-width:420px;background:linear-gradient(180deg,#101d35,#0b1528);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.modal-head h2{margin:0}
+.close{background:transparent;border:0;color:var(--muted);font-size:22px;padding:2px 8px}
+.form-row{margin-bottom:12px}
+.form-row label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.captcha-row{display:flex;gap:8px;align-items:center}
+.captcha-row input{flex:1;min-width:0}
+.captcha-row canvas{width:110px;height:42px;flex:0 0 auto;border:1px solid var(--line);border-radius:9px;cursor:pointer;background:#0c1426}
+.auth-tabs{display:flex;gap:8px;margin-bottom:14px}
+.auth-tabs button{flex:1;background:transparent;color:var(--muted);border:1px solid var(--line)}
+.auth-tabs button.active{background:rgba(56,189,248,.16);color:#fff;border-color:rgba(56,189,248,.5)}
+.tag-picker{display:flex;gap:8px;flex-wrap:wrap}
+.tag-picker button{background:transparent;color:var(--muted);border:1px solid var(--line);padding:5px 12px;font-size:12px;border-radius:999px;font-weight:600}
+.tag-picker button.active{background:rgba(56,189,248,.18);color:#fff;border-color:var(--accent)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;white-space:nowrap}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.notice-box{display:none;position:fixed;inset:0;z-index:200;background:rgba(3,7,18,.86);align-items:center;justify-content:center;padding:20px}
+.notice-box .modal{text-align:center;max-width:380px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 0;border-top:1px solid var(--line);margin-top:30px}
+footer .ver{display:inline-block;padding:1px 8px;border:1px solid var(--line);border-radius:999px;color:#7dd3fc;background:rgba(56,189,248,.08)}
+@media (max-width:640px){
+ .bar{padding:8px 12px;gap:6px 8px;flex-wrap:wrap}
+ .logo{font-size:16px}
+ nav.mainnav{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:2px;scrollbar-width:none;padding-bottom:2px}
+ nav.mainnav::-webkit-scrollbar{display:none}
+ nav.mainnav button{padding:5px 10px;font-size:13px;white-space:nowrap;border-radius:8px}
+ nav.mainnav button::after{left:10px;right:10px;bottom:1px}
+ .userbox{margin-left:auto;gap:6px;font-size:12px}
+ #navUser{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #loginBtn{padding:5px 10px;font-size:12px}
+ .hero{padding:26px 18px}.hero h1{font-size:24px}
+ main{padding:16px 12px 40px}
+ #community .toolbar{flex-direction:row;align-items:center;gap:8px}
+ #community h1{font-size:22px}
+ #community .sub{display:none}
+ .tabs{margin-bottom:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+ .tabs::-webkit-scrollbar{display:none}
+ .tabs button{white-space:nowrap}
+}
+
+/* ===== 丝滑过渡与动画 ===== */
+html{scroll-behavior:smooth}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes bannerDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes shimmer{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.logo span{background:linear-gradient(90deg,#38bdf8,#22d3ee,#a5f3fc,#38bdf8);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 5s ease infinite}
+button{transition:transform .18s cubic-bezier(.22,1,.36,1),filter .2s,box-shadow .25s,background .25s,border-color .25s,color .2s}
+button:hover{transform:translateY(-1px);box-shadow:0 8px 22px -8px rgba(56,189,248,.55)}
+button.secondary:hover{box-shadow:0 6px 18px -10px rgba(148,163,184,.5)}
+button.danger:hover{box-shadow:0 8px 20px -10px rgba(248,113,113,.6)}
+button:active{transform:translateY(0) scale(.97)}
+input,textarea{transition:border-color .2s,box-shadow .2s,background .2s}
+input:focus,textarea:focus{box-shadow:0 0 0 3px rgba(56,189,248,.16)}
+nav.mainnav button{position:relative;transition:color .2s,background .25s}
+nav.mainnav button::after{content:"";position:absolute;left:13px;right:13px;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,#38bdf8,#22d3ee);transform:scaleX(0);transform-origin:center;transition:transform .28s cubic-bezier(.22,1,.36,1)}
+nav.mainnav button.active::after,nav.mainnav button:hover::after{transform:scaleX(1)}
+.page.active{animation:rise .38s cubic-bezier(.22,1,.36,1) both}
+.hero{position:relative;overflow:hidden;background-size:200% 200%;animation:fadeIn .5s ease both}
+.panel,.feat,.post,.stat,.feat,.msg-item{transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s,border-color .28s,background .28s}
+.feat:hover,.stat:hover{transform:translateY(-4px);border-color:rgba(56,189,248,.4);box-shadow:0 16px 34px -18px rgba(56,189,248,.45)}
+.post{animation:rise .42s cubic-bezier(.22,1,.36,1) both}
+.post:hover{border-color:rgba(56,189,248,.35);box-shadow:0 14px 34px -20px rgba(56,189,248,.5);transform:translateY(-2px)}
+.post:nth-child(2){animation-delay:.04s}.post:nth-child(3){animation-delay:.08s}.post:nth-child(4){animation-delay:.12s}.post:nth-child(5){animation-delay:.16s}
+.tabs button{transition:background .25s,color .25s,border-color .25s,transform .2s cubic-bezier(.22,1,.36,1),box-shadow .25s}
+.tabs button:hover{transform:translateY(-2px)}
+.tabs button.active{box-shadow:0 6px 18px -10px rgba(56,189,248,.6)}
+.tag-picker button{transition:background .22s,color .22s,border-color .22s,transform .18s}
+.tag-picker button:hover{transform:translateY(-1px)}
+#banBanner{animation:bannerDown .35s cubic-bezier(.22,1,.36,1) both}
+#banBanner[style*="block"]{display:block!important}
+.login-item{transition:background .2s,padding-left .2s;border-radius:8px}
+.login-item:hover{background:rgba(56,189,248,.06);padding-left:8px}
+.reply{animation:rise .32s cubic-bezier(.22,1,.36,1) both}
+.reply-box.open{animation:rise .28s cubic-bezier(.22,1,.36,1) both}
+.msg-item{animation:rise .36s cubic-bezier(.22,1,.36,1) both}
+.msg-item:hover{border-color:rgba(56,189,248,.32)}
+/* 弹窗：渐显 + 上浮缩放 */
+.modal-backdrop{display:flex;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility .28s ease}
+.modal-backdrop.show{display:flex;opacity:1;visibility:visible;pointer-events:auto}
+.modal{transform:translateY(22px) scale(.96);opacity:0;transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .28s ease}
+.modal-backdrop.show .modal{transform:none;opacity:1}
+.notice-box{display:flex;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility .3s ease}
+.notice-box.show{opacity:1;visibility:visible;pointer-events:auto}
+.notice-box .modal{transform:translateY(20px) scale(.94)}
+.notice-box.show .modal{transform:none;opacity:1}
+.close{transition:color .2s,transform .2s}
+.close:hover{color:#fff;transform:rotate(90deg)}
+td,th{transition:background .2s}
+tbody tr:hover td{background:rgba(56,189,248,.05)}
+.device-chip,.pill{transition:background .2s,color .2s,border-color .2s}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.001s!important}}
+
+/* ===== 背景音乐播放器 ===== */
+.bgm-widget{position:fixed;left:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(10,21,38,.86);border:1px solid rgba(56,189,248,.3);backdrop-filter:blur(10px);box-shadow:0 12px 32px -12px rgba(0,0,0,.7);transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s,border-color .25s;max-width:calc(100vw - 32px)}
+.bgm-widget:hover{transform:translateY(-3px);border-color:rgba(56,189,248,.55);box-shadow:0 18px 40px -14px rgba(56,189,248,.5)}
+.bgm-disc{width:44px;height:44px;flex:0 0 auto;padding:0;border-radius:50%;border:0;background:radial-gradient(circle at 50% 50%,#0b1528 0 16%,#38bdf8 17% 22%,#0b1528 23% 42%,#1e3a5f 43% 48%,#0b1528 49% 100%);box-shadow:0 0 0 2px rgba(56,189,248,.35);display:flex;align-items:center;justify-content:center;color:#7dd3fc;font-size:14px;animation:bgmSpin 7s linear infinite;animation-play-state:paused}
+.bgm-widget.playing .bgm-disc{animation-play-state:running;box-shadow:0 0 0 2px rgba(56,189,248,.6),0 0 18px rgba(56,189,248,.45)}
+.bgm-widget.playing .bgm-disc:hover{transform:none;box-shadow:0 0 0 2px rgba(56,189,248,.7),0 0 22px rgba(56,189,248,.6)}
+@keyframes bgmSpin{to{transform:rotate(360deg)}}
+.bgm-info{min-width:0;line-height:1.3}
+.bgm-title{font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.bgm-sub{font-size:11px;color:var(--muted);white-space:nowrap}
+.bgm-ctrl{display:flex;gap:2px}
+.bgm-ctrl button{padding:4px 8px;font-size:14px;border-radius:50%;background:transparent;color:var(--muted);border:0;box-shadow:none}
+.bgm-ctrl button:hover{background:rgba(56,189,248,.16);color:#fff;transform:none;box-shadow:none}
+@media (max-width:640px){.bgm-widget{left:10px;bottom:10px;gap:7px;padding:5px 9px 5px 5px}.bgm-disc{width:38px;height:38px}.bgm-title{max-width:88px;font-size:11px}.bgm-sub{display:none}}
+
+.bgm-panel{position:fixed;left:16px;bottom:74px;z-index:91;width:300px;max-width:calc(100vw - 32px);max-height:60vh;overflow:auto;background:rgba(10,21,38,.96);border:1px solid rgba(56,189,248,.35);border-radius:16px;padding:14px;box-shadow:0 20px 50px -16px rgba(0,0,0,.8);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s ease,transform .28s cubic-bezier(.22,1,.36,1),visibility .25s}
+.bgm-panel.open{opacity:1;visibility:visible;transform:none}
+.bgm-panel h3{margin:0 0 8px;font-size:14px}
+.bgm-song{display:flex;align-items:center;gap:8px;padding:8px;border-radius:9px;cursor:pointer;font-size:13px;transition:background .2s}
+.bgm-song:hover{background:rgba(56,189,248,.1)}
+.bgm-song.active{background:rgba(56,189,248,.16);color:#fff}
+.bgm-song .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bgm-song .del{color:#fca5a5;font-size:12px;padding:2px 6px;border-radius:6px;cursor:pointer;background:transparent;border:0;box-shadow:none}
+.bgm-song .del:hover{background:rgba(248,113,113,.15);transform:none;box-shadow:none}
+.bgm-add{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.bgm-add input{padding:8px 10px;font-size:12px}
+.bgm-add button{padding:7px 12px;font-size:12px}
+.bgm-hint{color:var(--muted);font-size:11px;line-height:1.5}
+@media (max-width:640px){.bgm-panel{left:10px;bottom:64px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo">云枢造境<span> · STUDIO</span></div>
+    <nav class="mainnav">
+      <button data-page="home" class="active" onclick="showPage('home')">首页</button>
+      <button data-page="community" onclick="showPage('community')">玩家社区</button>
+      <button data-page="works" onclick="showPage('works')">作品资源</button>
+      <button data-page="profile" onclick="showPage('profile')">个人中心</button>
+      <button data-page="admin" id="adminNav" class="hidden" onclick="showPage('admin')">管理后台</button>
+    </nav>
+    <div class="userbox"><span id="navUser" class="muted">游客</span><button id="loginBtn" class="small" onclick="onLoginBtn()">登录 / 注册</button></div>
+  </div>
+</header>
+<div id="banBanner">你的账号已被封禁：仍可登录浏览社区，但无法发布帖子或回复。</div>
+<main>
+  <!-- 首页 -->
+  <section class="page active" id="home">
+    <div class="hero">
+      <h1>云枢造境 · 玩家社区</h1>
+      <p class="sub" style="margin-bottom:0">一个属于玩家的创作与交流空间。在这里查看工作室公告、分享作品、反馈问题，与大家一起交流想法。</p>
+    </div>
+    <div class="grid">
+      <div class="feat"><b>官方公告</b><span class="muted">第一时间获取工作室的最新动态与通知。</span></div>
+      <div class="feat"><b>作品分享</b><span class="muted">展示你的创作，与玩家们互相交流灵感。</span></div>
+      <div class="feat"><b>问题反馈</b><span class="muted">遇到问题随时反馈，我们会认真处理。</span></div>
+      <div class="feat"><b>玩家交流</b><span class="muted">畅聊资源制作方向、玩法与想法。</span></div>
+    </div>
+  </section>
+
+  <!-- 玩家社区 -->
+  <section class="page" id="community">
+    <div class="toolbar" style="justify-content:space-between">
+      <div><h1>玩家社区</h1><p class="sub" style="margin:0">按标签浏览帖子，或发布你的内容。</p></div>
+      <button onclick="newPost()">发布帖子</button>
+    </div>
+    <div class="tabs" id="catTabs"></div>
+    <div id="postList"></div>
+  </section>
+
+  <!-- 作品资源 -->
+  <section class="page" id="works">
+    <h1>作品资源</h1><p class="sub">云枢造境工作室出品的资源与作品展示</p>
+    <div class="grid">
+      <div class="feat"><b>材质包方向</b><span class="muted">围绕不同主题与风格持续制作中的资源项目。</span></div>
+      <div class="feat"><b>玩法组件</b><span class="muted">为玩家带来更丰富玩法体验的组件作品。</span></div>
+      <div class="feat"><b>地图场景</b><span class="muted">充满想象力的场景与冒险地图。</span></div>
+    </div>
+  </section>
+
+  <!-- 个人中心 -->
+  <section class="page" id="profile">
+    <h1>个人中心</h1><p class="sub">查看账号状态、官方消息与登录记录</p>
+    <div class="panel" id="profileContent"></div>
+  </section>
+
+  <!-- 管理后台 -->
+  <section class="page" id="admin">
+    <h1>管理后台</h1><p class="sub">玩家账号、登录记录与官方消息管理</p>
+    <div class="panel"><h2>玩家账号管理</h2>
+      <div class="toolbar"><button class="secondary small" onclick="resetSecurity()">清除登录/注册限制</button></div>
+      <div class="table-wrap"><table><thead><tr><th>用户名</th><th>设备标识</th><th>注册时间</th><th>状态</th><th>操作</th></tr></thead><tbody id="usersTable"></tbody></table></div>
+    </div>
+    <div class="panel"><h2>登录管理</h2><p class="muted" style="font-size:12px;margin-top:-6px">查看社区玩家的登录设备与登录时间，可强制下线或删除记录。</p>
+      <div class="table-wrap"><table><thead><tr><th>玩家</th><th>设备标识</th><th>设备</th><th>登录时间</th><th>状态</th><th>操作</th></tr></thead><tbody id="loginTable"></tbody></table></div>
+    </div>
+    <div class="panel"><h2>官方消息</h2><p class="muted" style="font-size:12px;margin-top:-6px">发布的官方消息会显示在所有玩家的「个人中心 → 官方消息」中。</p>
+      <div class="form-row"><label>消息标题</label><input id="adminMsgTitle" maxlength="60" placeholder="输入官方消息标题"></div>
+      <div class="form-row"><label>消息内容</label><textarea id="adminMsgBody" maxlength="500" style="min-height:80px" placeholder="输入官方消息内容……"></textarea></div>
+      <button onclick="sendOfficialMsg()">发布官方消息</button>
+      <div id="officialAdminList" style="margin-top:12px"></div>
+    </div>
+  </section>
+</main>
+<footer>© 2026 云枢造境工作室 · 玩家社区 · <span class="ver">版本 v1.0.0</span></footer>
+<div class="bgm-widget" id="bgmWidget">
+  <button class="bgm-disc" id="bgmDisc" onclick="toggleBgm()" title="播放 / 暂停背景音乐" aria-label="背景音乐">♪</button>
+  <div class="bgm-info"><div class="bgm-title" id="bgmTitle">背景音乐</div><div class="bgm-sub" id="bgmState">点击播放</div></div>
+  <div class="bgm-ctrl"><button onclick="prevBgm()" title="上一首" aria-label="上一首">‹</button><button onclick="toggleBgmPanel()" title="选择音乐" aria-label="选择音乐">≡</button><button onclick="nextBgm()" title="下一首" aria-label="下一首">›</button></div>
+</div>
+<div class="bgm-panel" id="bgmPanel">
+  <h3>背景音乐列表</h3>
+  <div id="bgmSongList"></div>
+  <div class="bgm-add">
+    <div class="bgm-hint">想听别的歌？在网易云音乐里复制歌曲链接（或歌曲 ID），粘贴到下面添加。</div>
+    <input id="bgmCustomInput" placeholder="粘贴网易云歌曲链接或 ID">
+    <input id="bgmCustomName" maxlength="30" placeholder="歌曲名 / 歌手（可选）">
+    <button onclick="addCustomBgm()">添加并播放</button>
+  </div>
+</div>
+<audio id="bgmAudio" preload="none"></audio>
+
+<!-- 登录/注册弹窗 -->
+<div class="modal-backdrop" id="authModal">
+  <div class="modal">
+    <div class="modal-head"><h2 id="authTitle">玩家登录</h2><button class="close" onclick="closeAuth()">×</button></div>
+    <div class="auth-tabs"><button id="tabLogin" class="active" onclick="setAuthMode('login')">登录</button><button id="tabRegister" onclick="setAuthMode('register')">注册</button></div>
+    <div class="form-row"><label>用户名</label><input id="authName" autocomplete="username" placeholder="输入用户名"></div>
+    <div class="form-row"><label>密码</label><input id="authPass" type="password" autocomplete="current-password" placeholder="输入密码"></div>
+    <div class="form-row"><label>图形验证码</label><div class="captcha-row"><input id="authCaptcha" maxlength="4" autocomplete="off" placeholder="输入图中 4 位字符"><canvas id="captchaCanvas" width="220" height="84" title="看不清？点击刷新" onclick="makeCaptcha()"></canvas></div></div>
+    <div id="authMsg" class="muted" style="font-size:13px;min-height:22px"></div>
+    <button style="width:100%;margin-top:8px" id="authSubmit" onclick="submitAuth()">登录</button>
+    <div style="text-align:center;margin-top:10px"><button class="secondary small" onclick="closeAuth();openReset()">忘记密码？找回密码</button></div>
+  </div>
+</div>
+
+<!-- 找回密码弹窗 -->
+<div class="modal-backdrop" id="resetModal">
+  <div class="modal">
+    <div class="modal-head"><h2>找回密码</h2><button class="close" onclick="closeReset()">×</button></div>
+    <p class="muted" style="font-size:12px;margin:0 0 10px">仅可在曾登录过该账号的设备上重置密码。当前设备：<span id="resetDevice"></span></p>
+    <div class="form-row"><label>用户名</label><input id="resetName" autocomplete="username" placeholder="输入用户名"></div>
+    <div class="form-row"><label>新密码</label><input id="resetPass" type="password" autocomplete="new-password" placeholder="至少 6 位"></div>
+    <div class="form-row"><label>确认新密码</label><input id="resetPass2" type="password" autocomplete="new-password" placeholder="再输入一次新密码"></div>
+    <div class="form-row"><label>图形验证码</label><div class="captcha-row"><input id="resetCaptcha" maxlength="4" autocomplete="off" placeholder="输入图中 4 位字符"><canvas id="captchaCanvas2" width="220" height="84" title="看不清？点击刷新" onclick="makeCaptcha2()"></canvas></div></div>
+    <div id="resetMsg" class="muted" style="font-size:13px;min-height:22px"></div>
+    <button style="width:100%;margin-top:8px" onclick="submitReset()">重置密码</button>
+  </div>
+</div>
+
+<!-- 发帖弹窗 -->
+<div class="modal-backdrop" id="postModal">
+  <div class="modal">
+    <div class="modal-head"><h2>发布帖子</h2><button class="close" onclick="closePost()">×</button></div>
+    <div class="form-row"><label>帖子标签</label><div class="tag-picker" id="tagPicker"></div></div>
+    <div class="form-row"><label>标题</label><input id="postTitle" maxlength="70" placeholder="请输入帖子标题"></div>
+    <div class="form-row"><label>内容</label><textarea id="postBody" maxlength="1200" style="min-height:120px" placeholder="分享你的想法……"></textarea></div>
+    <div id="postMsg" class="muted" style="font-size:13px;min-height:20px"></div>
+    <button style="width:100%" onclick="submitPost()">发布</button>
+  </div>
+</div>
+
+<!-- 账号通知弹窗 -->
+<div class="notice-box" id="accountNoticeModal">
+  <div class="modal"><h2 style="color:#fff">账号通知</h2><p id="accountNoticeText" style="line-height:1.7;margin:0 0 18px"></p><button id="accountNoticeOk" style="width:100%" onclick="document.getElementById('accountNoticeModal').classList.remove('show')">知道了</button></div>
+</div>
+
+<script>
+/* ===== 常量与数据 ===== */
+const KEY='yzj_demo_data_v1';
+const CATS=['公告与通知','作品分享','问题反馈','玩家交流'];
+const CAT_CLASS={'公告与通知':'cat-notice','作品分享':'cat-work','问题反馈':'cat-help','玩家交流':'cat-talk'};
+const seed={users:[{name:'祈一',pass:'qiyi6767',role:'admin',banned:false,created:'2026/12/22'},{name:'云枢造境',pass:'lqsddv',role:'admin',banned:false,created:'2026/12/23'},{name:'墨龙工作室',pass:'molong',role:'admin',banned:false,created:'2026/12/25'}],posts:[
+ {title:'欢迎来到云枢造境玩家社区',body:'这里是社区的第一条置顶介绍。欢迎大家交流、分享作品，也可以提出建议。',author:'祈一',time:'社区公告',pinned:true,tag:'公告与通知'},
+ {title:'材质包制作方向讨论',body:'大家希望工作室优先制作哪一类资源？欢迎在社区里分享想法。',author:'祈一',time:'工作室动态',tag:'玩家交流'}
+]};
+let data;try{data=JSON.parse(localStorage.getItem(KEY))||JSON.parse(localStorage.getItem('yzj_data_v2')||'null')||seed}catch(e){data=seed}
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function security(){if(!data.security||typeof data.security!=='object')data.security={};if(!data.security.loginFails||typeof data.security.loginFails!=='object')data.security.loginFails={};if(!Array.isArray(data.security.regTimes))data.security.regTimes=[];return data.security}
+
+/* ===== 数据迁移与规范化 ===== */
+if(!Array.isArray(data.users))data.users=[];
+if(!data.adminSeeded){
+ [{name:'祈一',pass:'qiyi6767',created:'2026/12/22'},{name:'云枢造境',pass:'lqsddv',created:'2026/12/23'},{name:'墨龙工作室',pass:'molong',created:'2026/12/25'}].forEach(d=>{const a=data.users.find(u=>u.name===d.name);if(a){a.role='admin';a.banned=false}else data.users.unshift({name:d.name,pass:d.pass,role:'admin',banned:false,created:d.created})});
+ data.adminSeeded=true;
+}
+if(!Array.isArray(data.posts))data.posts=[];
+if(!Array.isArray(data.officialMsgs))data.officialMsgs=[];
+if(!Array.isArray(data.accountNotices))data.accountNotices=[];
+data.posts.forEach((p,i)=>{if(!p.id)p.id='post-'+Date.now()+'-'+i;if(!Array.isArray(p.replies))p.replies=[];if(!CATS.includes(p.tag))p.tag=(p.time==='社区公告'?'公告与通知':'玩家交流');});
+(function fixReplies(list){list.forEach((r,i)=>{if(!r.id)r.id='reply-'+Date.now()+'-'+i;if(!Array.isArray(r.replies))r.replies=[];fixReplies(r.replies)})})(data.posts.flatMap(p=>p.replies));
+save();
+
+/* ===== 设备与会话 ===== */
+function getDevice(){let d=localStorage.getItem('yzj_device_v1');if(!d){d='DEV-'+Math.random().toString(36).slice(2,8).toUpperCase();localStorage.setItem('yzj_device_v1',d)}return d}
+function deviceLabel(){const ua=navigator.userAgent;const b=/MicroMessenger/i.test(ua)?'微信':/Edg/i.test(ua)?'Edge':/Chrome/i.test(ua)?'Chrome':/Firefox/i.test(ua)?'Firefox':/Safari/i.test(ua)?'Safari':'浏览器';const o=/Android/i.test(ua)?'Android':/iPhone|iPad|iPod/i.test(ua)?'iOS':/Windows/i.test(ua)?'Windows':/Mac/i.test(ua)?'macOS':'Linux';return b+' · '+o}
+function genSid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
+let current=localStorage.getItem('yzj_user_v2')||'',authMode='login',captchaCode='',captchaCode2='',selectedTag='玩家交流',activeCat='全部';
+function currentToken(){return sessionStorage.getItem('yzj_sid_v2')||localStorage.getItem('yzj_sid_v2')||''}
+function me(){const u=data.users.find(x=>x.name===current)||null;if(!u)return null;if(!u.sessionId)return u;return currentToken()===u.sessionId?u:null}
+function recordDevice(u){u.deviceId=getDevice();u.device=deviceLabel()}
+function addLoginLog(u,sid){if(!Array.isArray(u.logins))u.logins=[];u.logins.forEach(x=>x.active=false);u.logins.unshift({sid,ts:Date.now(),deviceId:getDevice(),device:deviceLabel(),time:new Date().toLocaleString(),active:true});if(u.logins.length>10)u.logins.length=10}
+function setSession(u){const sid=genSid();u.sessionId=sid;addLoginLog(u,sid);recordDevice(u);localStorage.setItem('yzj_user_v2',u.name);localStorage.setItem('yzj_sid_v2',sid);sessionStorage.setItem('yzj_sid_v2',sid);current=u.name}
+function restoreSession(){if(!current)return;const u=data.users.find(x=>x.name===current);if(!u){current='';localStorage.removeItem('yzj_user_v2');return}if(!u.sessionId){u.sessionId=genSid();save();localStorage.setItem('yzj_sid_v2',u.sessionId);sessionStorage.setItem('yzj_sid_v2',u.sessionId);return}const st=sessionStorage.getItem('yzj_sid_v2');if(!st){if(localStorage.getItem('yzj_sid_v2')===u.sessionId)sessionStorage.setItem('yzj_sid_v2',u.sessionId);else current=''}}
+
+/* ===== 导航与刷新 ===== */
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav.mainnav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='profile')renderProfile();if(id==='admin')renderUsers();if(id==='community')renderPosts();window.scrollTo({top:0,behavior:'smooth'})}
+function refresh(){const u=me();document.getElementById('navUser').textContent=u?u.name:'游客';document.getElementById('loginBtn').textContent=u?'退出登录':'登录 / 注册';document.getElementById('adminNav').classList.toggle('hidden',!(u&&u.role==='admin'));document.getElementById('banBanner').style.display=u&&u.banned?'block':'none';renderPosts()}
+function onLoginBtn(){const u=me();if(u){logoutLocal();return}openAuth()}
+function logoutLocal(){const u=me();if(u&&u.sessionId===currentToken()){if(Array.isArray(u.logins))u.logins.forEach(x=>{if(x.sid===u.sessionId)x.active=false});u.sessionId='';save()}current='';localStorage.removeItem('yzj_user_v2');localStorage.removeItem('yzj_sid_v2');sessionStorage.removeItem('yzj_sid_v2');refresh();showPage('home')}
+
+/* ===== 图形验证码 ===== */
+function drawCaptcha(canvas){const ctx=canvas.getContext('2d'),chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';ctx.fillStyle='#0c1426';ctx.fillRect(0,0,canvas.width,canvas.height);for(let i=0;i<6;i++){ctx.strokeStyle='rgba(56,189,248,'+(0.12+Math.random()*0.2)+')';ctx.beginPath();ctx.moveTo(Math.random()*canvas.width,Math.random()*canvas.height);ctx.lineTo(Math.random()*canvas.width,Math.random()*canvas.height);ctx.stroke()}for(let i=0;i<4;i++){const ch=chars[Math.floor(Math.random()*chars.length)];code+=ch;ctx.save();ctx.translate(28+i*46,44);ctx.rotate((Math.random()-0.5)*0.5);ctx.font='bold 34px ui-monospace,Consolas,monospace';ctx.fillStyle=['#7dd3fc','#a5f3fc','#e0f2fe','#fde68a'][i%4];ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ch,0,0);ctx.restore()}for(let i=0;i<24;i++){ctx.fillStyle='rgba(148,163,184,.5)';ctx.beginPath();ctx.arc(Math.random()*canvas.width,Math.random()*canvas.height,1.5,0,7);ctx.fill()}return code}
+function makeCaptcha(){const c=document.getElementById('captchaCanvas');if(!c)return;captchaCode=drawCaptcha(c)}
+function makeCaptcha2(){const c=document.getElementById('captchaCanvas2');if(!c)return;captchaCode2=drawCaptcha(c)}
+
+/* ===== 登录 / 注册 ===== */
+function openAuth(){authMode='login';setAuthMode('login');['authName','authPass','authCaptcha'].forEach(i=>document.getElementById(i).value='');document.getElementById('authMsg').textContent='';const m=document.getElementById('authModal');m.style.display='flex';void m.offsetWidth;requestAnimationFrame(()=>m.classList.add('show'));makeCaptcha()}
+function closeAuth(){const m=document.getElementById('authModal');m.classList.remove('show');setTimeout(()=>{if(!m.classList.contains('show'))m.style.display='none'},300)}
+function setAuthMode(mode){authMode=mode;document.getElementById('authTitle').textContent=mode==='login'?'玩家登录':'创建玩家账号';document.getElementById('authSubmit').textContent=mode==='login'?'登录':'注册账号';document.getElementById('tabLogin').className=mode==='login'?'active':'';document.getElementById('tabRegister').className=mode==='register'?'active':'';document.getElementById('authMsg').textContent='';document.getElementById('authCaptcha').value='';makeCaptcha()}
+function submitAuth(){
+ const name=document.getElementById('authName').value.trim(),pass=document.getElementById('authPass').value,msg=document.getElementById('authMsg'),capBox=document.getElementById('authCaptcha'),cap=(capBox.value||'').trim().toUpperCase();
+ if(!/^[\u4e00-\u9fa5a-zA-Z0-9_-]{2,18}$/.test(name)){msg.textContent='用户名需为 2–18 位中英文、数字、下划线或短横线。';return}
+ if(pass.length<6){msg.textContent='密码至少需要 6 位。';return}
+ if(!cap||cap!==captchaCode){msg.textContent='图形验证码不正确，请重新输入。';capBox.value='';makeCaptcha();return}
+ const sec=security(),now=Date.now();let user=data.users.find(u=>u.name===name);
+ if(authMode==='register'){
+  if(user){msg.textContent='这个用户名已经被注册。';capBox.value='';makeCaptcha();return}
+  sec.regTimes=sec.regTimes.filter(t=>now-t<24*60*60*1000);
+  if(sec.regTimes.length>=3){msg.textContent='当前浏览器 24 小时内最多注册 3 个账号，请稍后再试。';capBox.value='';makeCaptcha();return}
+  user={name,pass,role:'player',banned:false,created:new Date().toLocaleDateString()};recordDevice(user);
+  data.users.push(user);sec.regTimes.push(now);setSession(user);save();closeAuth();refresh();alert('注册成功，欢迎加入云枢造境！');return;
+ }
+ let rec=sec.loginFails[name];
+ if(rec&&rec.lockUntil&&now<rec.lockUntil){msg.textContent='登录失败次数过多，请在 '+Math.ceil((rec.lockUntil-now)/60000)+' 分钟后再试。';capBox.value='';makeCaptcha();return}
+ if(!user||user.pass!==pass){rec=rec||{count:0};rec.count=(rec.count||0)+1;if(rec.count>=5){rec.lockUntil=now+15*60*1000;rec.count=0}sec.loginFails[name]=rec;save();msg.textContent=rec.lockUntil&&now<rec.lockUntil?'密码错误次数过多，已锁定 15 分钟。':'用户名或密码错误。';capBox.value='';makeCaptcha();return}
+ delete sec.loginFails[name];setSession(user);save();closeAuth();refresh();
+ if(user.banned)alert('账号已被封禁：可以登录浏览社区，但无法发布帖子或回复。');
+}
+function openReset(){document.getElementById('resetDevice').textContent=getDevice()+' · '+deviceLabel();['resetName','resetPass','resetPass2','resetCaptcha'].forEach(i=>document.getElementById(i).value='');document.getElementById('resetMsg').textContent='';const m=document.getElementById('resetModal');m.style.display='flex';void m.offsetWidth;requestAnimationFrame(()=>m.classList.add('show'));makeCaptcha2()}
+function closeReset(){const m=document.getElementById('resetModal');m.classList.remove('show');setTimeout(()=>{if(!m.classList.contains('show'))m.style.display='none'},300)}
+function submitReset(){
+ const name=document.getElementById('resetName').value.trim(),p1=document.getElementById('resetPass').value,p2=document.getElementById('resetPass2').value,capBox=document.getElementById('resetCaptcha'),cap=(capBox.value||'').trim().toUpperCase(),msg=document.getElementById('resetMsg');
+ if(!cap||cap!==captchaCode2){msg.textContent='图形验证码不正确，请重新输入。';capBox.value='';makeCaptcha2();return}
+ if(p1.length<6){msg.textContent='新密码至少需要 6 位。';return}
+ if(p1!==p2){msg.textContent='两次输入的密码不一致。';return}
+ const u=data.users.find(x=>x.name===name);if(!u){msg.textContent='该用户名不存在。';capBox.value='';makeCaptcha2();return}
+ const trusted=(u.logins||[]).some(l=>l.deviceId===getDevice());
+ if(!trusted){msg.textContent='当前设备未登录过该账号，无法在此设备重置密码。';capBox.value='';makeCaptcha2();return}
+ u.pass=p1;u.sessionId='';(u.logins||[]).forEach(x=>x.active=false);save();closeReset();alert('密码已重置，请使用新密码登录。');
+}
+
+/* ===== 发帖与回复 ===== */
+function postTag(p){return CATS.includes(p.tag)?p.tag:'玩家交流'}
+function newPost(){const u=me();if(!u){openAuth();return}if(u.banned){alert('账号已被封禁，无法发布帖子。');return}document.getElementById('postTitle').value='';document.getElementById('postBody').value='';document.getElementById('postMsg').textContent='';selectedTag='玩家交流';renderTagPicker();const m=document.getElementById('postModal');m.style.display='flex';void m.offsetWidth;requestAnimationFrame(()=>m.classList.add('show'))}
+function closePost(){const m=document.getElementById('postModal');m.classList.remove('show');setTimeout(()=>{if(!m.classList.contains('show'))m.style.display='none'},300)}
+function renderTagPicker(){document.getElementById('tagPicker').innerHTML=CATS.map(t=>`<button type="button" class="${t===selectedTag?'active':''}" onclick="selectedTag='${t}';renderTagPicker()">${t}</button>`).join('')}
+function submitPost(){const u=me();if(!u){closePost();openAuth();return}if(u.banned){alert('账号已被封禁，无法发布帖子。');return}const t=document.getElementById('postTitle').value.trim(),b=document.getElementById('postBody').value.trim(),msg=document.getElementById('postMsg');if(!t||!b){msg.textContent='标题和内容都需要填写。';return}if(!CATS.includes(selectedTag))selectedTag='玩家交流';data.posts.unshift({id:'post-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),title:t,body:b,author:u.name,time:new Date().toLocaleString(),tag:selectedTag,pinned:false,replies:[]});save();closePost();activeCat=selectedTag;renderPosts();showPage('community');alert('帖子已发布。')}
+function canDelete(author){const u=me();return !!u&&(u.role==='admin'||u.name===author)}
+function deletePost(id){const p=data.posts.find(x=>x.id===id);if(!p||!canDelete(p.author))return;if(!confirm('确定删除这篇帖子？'))return;data.posts=data.posts.filter(x=>x.id!==id);save();renderPosts()}
+function replyTo(id,rootId){const u=me();if(!u){openAuth();return}if(u.banned){alert('账号已被封禁，无法回复。');return}const box=document.getElementById('reply-box-'+rootId);if(!box)return;box.classList.toggle('open');if(box.classList.contains('open'))box.querySelector('textarea').focus()}
+function submitReply(postId,rootId,parentId){const u=me();if(!u){openAuth();return}if(u.banned){alert('账号已被封禁，无法回复。');return}const box=document.getElementById('reply-box-'+rootId);if(!box)return;const ta=box.querySelector('textarea'),text=(ta.value||'').trim();if(!text){alert('请输入回复内容。');return}const p=data.posts.find(x=>x.id===postId);if(!p)return;const r={id:'reply-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),author:u.name,body:text,time:new Date().toLocaleString(),replies:[]};const target=parentId?findReply(p.replies,parentId):null;if(target)target.replies.push(r);else p.replies.push(r);save();renderPosts();}
+function findReply(list,id){for(const r of list){if(r.id===id)return r;const f=findReply(r.replies||[],id);if(f)return f}return null}
+function deleteReply(postId,replyId){const p=data.posts.find(x=>x.id===postId);if(!p)return;const r=findReply(p.replies,replyId);if(!r||!canDelete(r.author))return;if(!confirm('确定删除这条回复？'))return;const rm=list=>{const i=list.findIndex(x=>x.id===replyId);if(i>=0){list.splice(i,1);return true}return list.some(x=>rm(x.replies||[]))};rm(p.replies);save();renderPosts()}
+
+/* ===== 社区渲染 ===== */
+function renderPosts(){
+ const tabs=document.getElementById('catTabs');if(tabs)tabs.innerHTML=['全部',...CATS].map(c=>`<button class="${c===activeCat?'active':''}" onclick="activeCat='${c}';renderPosts()">${c}</button>`).join('');
+ const list=document.getElementById('postList');if(!list)return;
+ let posts=data.posts.slice().sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));if(activeCat!=='全部')posts=posts.filter(p=>postTag(p)===activeCat);
+ list.innerHTML=posts.map(p=>{
+  const tag=postTag(p),tagHtml=`<span class="tag ${CAT_CLASS[tag]}">${tag}</span>`,can=canDelete(p.author);
+  return `<div class="post"><div class="post-head">${p.pinned?'<span class="pin">置顶</span>':''}<h3 class="post-title" style="margin:0">${esc(p.title)}</h3>${tagHtml}</div><div class="post-meta">${esc(p.author)} · ${esc(p.time||'')}</div><div class="post-body">${esc(p.body)}</div><div class="post-actions"><button class="secondary small" onclick="replyTo('${p.id}','${p.id}')">回复</button>${can?`<button class="danger small" onclick="deletePost('${p.id}')">删除</button>`:''}</div><div class="replies">${renderReplies(p,p.replies||[],p.id,0)}</div><div class="reply-box" id="reply-box-${p.id}"><textarea rows="2" maxlength="500" placeholder="写下你的回复……"></textarea><div><button class="small" onclick="submitReply('${p.id}','${p.id}','')">发送回复</button></div></div></div>`;
+ }).join('')||'<div class="panel muted">这个标签下还没有帖子，来发布第一篇吧。</div>';
+}
+function renderReplies(p,list,rootId,depth){
+ return list.map(r=>`<div class="reply" style="margin-left:${Math.min(depth,3)*16}px"><span class="who">${esc(r.author)}</span> <span class="muted" style="font-size:12px">· ${esc(r.time||'')}</span> <span class="muted" style="white-space:pre-wrap">：${esc(r.body)}</span> ${canDelete(r.author)?`<button class="secondary small" style="margin-left:6px" onclick="deleteReply('${p.id}','${r.id}')">删除</button>`:''}${me()&&!me().banned?`<button class="secondary small" style="margin-left:6px" onclick="replyTo('${p.id}','${r.id}')">回复</button>`:''}<div class="reply-box" id="reply-box-${r.id}"><textarea rows="2" maxlength="500" placeholder="回复 ${esc(r.author)}……"></textarea><div><button class="small" onclick="submitReply('${p.id}','${rootId}','${r.id}')">发送回复</button></div></div></div>${renderReplies(p,r.replies||[],rootId,depth+1)}`).join('');
+}
+
+/* ===== 个人中心 ===== */
+function loginRecordsHtml(u){const logs=Array.isArray(u.logins)?u.logins:[];if(!logs.length)return '<p class="muted">暂无登录记录。</p>';return logs.map(x=>`<div class="login-item"><div><strong>${esc(x.device||'未知设备')}</strong><br><span class="muted" style="font-size:12px">设备标识：${esc(x.deviceId||'—')} · ${esc(x.time||'')}</span></div><div style="display:flex;align-items:center;gap:8px"><span class="tag">${x.active&&x.sid===u.sessionId?'当前在线':'已下线'}</span><button class="secondary small" onclick="deleteLoginRecord('${esc(x.sid)}')">删除</button></div></div>`).join('')}
+function officialMsgsHtml(){const list=Array.isArray(data.officialMsgs)?data.officialMsgs:[];if(!list.length)return '<p class="muted">暂无官方消息。</p>';return list.slice().reverse().map(m=>`<div class="msg-item"><strong>${esc(m.title)}</strong> <small class="muted">· ${esc(m.time||'')}</small><p>${esc(m.body)}</p></div>`).join('')}
+function renderProfile(){
+ const u=me(),el=document.getElementById('profileContent');if(!u){el.innerHTML='<p>请先登录。</p>';return}
+ const delBlock=u.role==='admin'?'<p class="muted" style="font-size:12px">管理员账号不支持注销。</p>':u.deleteAt?`<p class="status banned">已申请注销，将于 ${esc(new Date(u.deleteAt).toLocaleString())} 自动注销，到期后账号将无法登录。</p><button class="secondary" onclick="cancelDeleteAccount()">撤销注销申请</button>`:'<p class="muted" style="font-size:12px">提交注销申请后 7 天生效，期间可随时撤销；生效后账号将被永久注销且无法登录。</p><button class="danger" onclick="requestDeleteAccount()">申请注销账号</button>';
+ el.innerHTML=`<div style="display:flex;align-items:center;gap:14px"><div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#22d3ee);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#04121f">${esc(u.name.slice(0,1).toUpperCase())}</div><div><h2 style="margin:0">${esc(u.name)} <span class="tag ${u.role==='admin'?'admin':''}">${u.role==='admin'?'管理员':'普通玩家'}</span></h2></div></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><p>账号状态：${u.banned?'<span class="status banned">已封禁（可浏览，不能发帖/回复）</span>':'<span class="status">正常</span>'}</p><p>注册时间：${esc(u.created)}</p><p>当前设备：<span class="device-chip">${esc(getDevice())}</span> · ${esc(deviceLabel())}</p><button class="secondary" onclick="onLoginBtn()">退出登录</button>${u.role==='admin'?adminSettingsHtml():""}<h3>账号注销</h3>${delBlock}<h3>官方消息</h3><div>${officialMsgsHtml()}</div><h3>登录管理</h3><p class="muted" style="font-size:12px;margin:0 0 4px">最近登录的设备记录（同一账号仅保留一个在线会话）</p><div>${loginRecordsHtml(u)}</div>`;
+}
+function deleteLoginRecord(sid){const u=me();if(!u)return;const item=(u.logins||[]).find(x=>x.sid===sid);if(!item)return;const isCur=item.sid===u.sessionId;if(!confirm(isCur?'这是当前在线记录，删除后会退出当前登录，确定删除？':'确定删除这条登录记录？'))return;u.logins=(u.logins||[]).filter(x=>x.sid!==sid);if(isCur){u.sessionId='';save();logoutLocal();return}save();renderProfile()}
+function requestDeleteAccount(){const u=me();if(!u)return;if(u.role==='admin'){alert('管理员账号不支持注销。');return}if(u.deleteAt){alert('已提交过注销申请。');return}if(!confirm('确定申请注销账号？申请后 7 天内仍可撤销，到期后账号将被永久注销。'))return;u.deleteAt=Date.now()+7*24*60*60*1000;save();renderProfile();alert('注销申请已提交，账号将于 '+new Date(u.deleteAt).toLocaleString()+' 自动注销；期间可随时撤销。')}
+function cancelDeleteAccount(){const u=me();if(!u||!u.deleteAt)return;if(!confirm('确定撤销注销申请？'))return;delete u.deleteAt;save();renderProfile();alert('已撤销注销申请，账号恢复正常。')}
+
+/* ===== 管理后台（主站内） ===== */
+function renderUsers(){const el=document.getElementById('usersTable');if(!el)return;el.innerHTML=data.users.map(u=>`<tr><td>${esc(u.name)} ${u.role==='admin'?'<span class="tag admin">管理员</span>':''}</td><td><span class="device-chip">${esc(u.deviceId||'—')}</span><br><small class="muted">${esc(u.device||'')}</small></td><td>${esc(u.created)}</td><td class="${u.banned?'status banned':'status'}">${u.banned?'已封禁':'正常'}</td><td>${u.role==='admin'?'—':`<button class="${u.banned?'secondary':'danger'} small" onclick="toggleBan('${encodeURIComponent(u.name)}')">${u.banned?'解除封禁':'封禁账号'}</button> <button class="danger small" onclick="adminDeleteAccount('${encodeURIComponent(u.name)}')">立即注销</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">暂无玩家账号。</td></tr>';renderLoginAdmin();renderOfficialAdmin()}
+function toggleBan(encoded){const name=decodeURIComponent(encoded),u=data.users.find(x=>x.name===name);if(!u||u.role==='admin')return;u.banned=!u.banned;save();renderUsers();refresh()}
+function adminDeleteAccount(encoded){const name=decodeURIComponent(encoded),u=data.users.find(x=>x.name===name);if(!u||u.role==='admin')return;if(!confirm('确定立即注销玩家 '+name+' 的账号？注销后该玩家将被下线并收到弹窗通知，且无法再登录。'))return;data.users=data.users.filter(x=>x.name!==name);data.accountNotices.push({name,by:'admin',time:new Date().toLocaleString(),text:'你的账号已被管理员注销，账号已失效，如有疑问请联系管理员。'});save();renderUsers();refresh();alert('已立即注销账号：'+name)}
+function renderLoginAdmin(){const el=document.getElementById('loginTable');if(!el)return;let rows=[];data.users.forEach(u=>(u.logins||[]).forEach(l=>rows.push({u,l})));rows.sort((a,b)=>(b.l.ts||0)-(a.l.ts||0));el.innerHTML=rows.map(({u,l})=>`<tr><td>${esc(u.name)}</td><td><span class="device-chip">${esc(l.deviceId||'—')}</span></td><td>${esc(l.device||'—')}</td><td>${esc(l.time||'—')}</td><td>${l.active&&u.sessionId===l.sid?'<span class="status">在线</span>':'<span class="muted">已下线</span>'}</td><td>${l.active&&u.sessionId===l.sid?`<button class="danger small" onclick="forceLogout('${encodeURIComponent(u.name)}')">强制下线</button> `:''}<button class="secondary small" onclick="adminDeleteLogin('${encodeURIComponent(u.name)}','${esc(l.sid)}')">删除</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">暂无登录记录。</td></tr>'}
+function forceLogout(encoded){const name=decodeURIComponent(encoded),u=data.users.find(x=>x.name===name);if(!u)return;if(!confirm('确定将玩家 '+name+' 强制下线？'))return;u.sessionId='';(u.logins||[]).forEach(x=>x.active=false);save();renderUsers();refresh()}
+function adminDeleteLogin(encoded,sid){const name=decodeURIComponent(encoded),u=data.users.find(x=>x.name===name);if(!u)return;const item=(u.logins||[]).find(x=>x.sid===sid);if(!item)return;const isAct=item.sid===u.sessionId;if(!confirm(isAct?'这是该玩家的当前在线记录，删除后会同时将其下线，确定删除？':'确定删除这条登录记录？'))return;u.logins=(u.logins||[]).filter(x=>x.sid!==sid);if(isAct)u.sessionId='';save();renderUsers();refresh()}
+function resetSecurity(){if(!confirm('确定清除本浏览器的注册次数限制和所有账号的登录失败锁定？'))return;data.security={loginFails:{},regTimes:[]};save();alert('已清除：玩家现在可以继续注册和登录。')}
+function renderOfficialAdmin(){const el=document.getElementById('officialAdminList');if(!el)return;el.innerHTML=(data.officialMsgs||[]).slice().reverse().map(m=>`<div class="msg-item"><strong>${esc(m.title)}</strong> <small class="muted">· ${esc(m.time||'')}</small><p>${esc(m.body)}</p><button class="secondary small" style="margin-top:8px" onclick="deleteOfficialMsg('${m.id}')">删除</button></div>`).join('')||'<p class="muted">还没有发布过官方消息。</p>'}
+function sendOfficialMsg(){const t=document.getElementById('adminMsgTitle'),b=document.getElementById('adminMsgBody'),title=t.value.trim(),body=b.value.trim();if(!title||!body){alert('标题和内容都需要填写。');return}data.officialMsgs.push({id:'msg-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),title,body,time:new Date().toLocaleString()});save();t.value='';b.value='';renderOfficialAdmin();alert('官方消息已发布，玩家可在个人中心查看。')}
+function deleteOfficialMsg(id){if(!confirm('确定删除这条官方消息？'))return;data.officialMsgs=data.officialMsgs.filter(m=>m.id!==id);save();renderOfficialAdmin()}
+
+function adminSettingsHtml(){return `<h3>管理员账号设置</h3><p class="muted" style="font-size:12px;margin:0 0 8px">可修改当前管理员账号的用户名和密码；用户名留空表示不修改。</p><div class="form-row" style="max-width:380px"><label>新用户名</label><input id="admNewName" maxlength="18" placeholder="留空则不修改用户名"></div><div class="form-row" style="max-width:380px"><label>新密码</label><input id="admNewPass" type="password" autocomplete="new-password" placeholder="留空则不修改密码（至少 6 位）"></div><div id="admSetMsg" class="muted" style="font-size:12px;min-height:18px"></div><button onclick="adminUpdateSelf()">保存管理员账号修改</button>`}
+function adminUpdateSelf(){
+ const u=me();if(!u||u.role!=='admin')return;
+ const nn=(document.getElementById('admNewName').value||'').trim(),np=document.getElementById('admNewPass').value||'',msg=document.getElementById('admSetMsg');
+ if(!nn&&!np){msg.textContent='请填写新用户名或新密码。';return}
+ if(nn&&!/^[\u4e00-\u9fa5a-zA-Z0-9_-]{2,18}$/.test(nn)){msg.textContent='用户名需为 2–18 位中英文、数字、下划线或短横线。';return}
+ if(np&&np.length<6){msg.textContent='新密码至少需要 6 位。';return}
+ if(nn&&nn!==u.name&&data.users.some(x=>x.name===nn)){msg.textContent='这个用户名已经被占用。';return}
+ const old=u.name;
+ if(nn&&nn!==old){
+  u.name=nn;
+  const fix=list=>list.forEach(x=>{if(x.author===old)x.author=nn;if(Array.isArray(x.replies))fix(x.replies)});
+  (data.posts||[]).forEach(p=>{if(p.author===old)p.author=nn;fix(p.replies||[])});
+  (data.accountNotices||[]).forEach(n=>{if(n.name===old)n.name=nn});
+  if(current===old){current=nn;localStorage.setItem('yzj_user_v2',nn)}
+ }
+ if(np)u.pass=np;
+ save();refresh();renderProfile();alert('管理员账号信息已更新'+(nn&&nn!==old?'，新用户名为：'+nn:'')+'。');
+}
+
+/* ===== 账号注销到期处理与通知 ===== */
+function processAccountDeletions(){if(!Array.isArray(data.accountNotices))data.accountNotices=[];const now=Date.now(),due=data.users.filter(u=>u.role!=='admin'&&u.deleteAt&&u.deleteAt<=now);if(!due.length)return;due.forEach(u=>data.accountNotices.push({name:u.name,by:'self',time:new Date().toLocaleString(),text:'你的账号注销申请已到期，账号已注销。'}));data.users=data.users.filter(u=>!(u.role!=='admin'&&u.deleteAt&&u.deleteAt<=now));save()}
+function checkAccountNotice(){if(!current)return false;try{const fresh=JSON.parse(localStorage.getItem(KEY));if(fresh&&Array.isArray(fresh.users))data=fresh}catch(e){}if(!Array.isArray(data.accountNotices))data.accountNotices=[];const n=data.accountNotices.find(x=>x.name===current);if(!n)return false;data.accountNotices=data.accountNotices.filter(x=>x!==n);save();logoutLocal();document.getElementById('accountNoticeText').textContent=n.text||'你的账号已被管理员注销，账号已失效。';document.getElementById('accountNoticeModal').classList.add('show');return true}
+function initAccountWatcher(){processAccountDeletions();if(checkAccountNotice())return;setInterval(()=>{try{const raw=localStorage.getItem(KEY);if(!raw)return;const fresh=JSON.parse(raw);if(!fresh||!Array.isArray(fresh.users))return;data=fresh;if(!Array.isArray(data.accountNotices))data.accountNotices=[];processAccountDeletions();if(current&&data.accountNotices.some(n=>n.name===current)){checkAccountNotice();return}const cu=me();document.getElementById('banBanner').style.display=cu&&cu.banned?'block':'none'}catch(e){}},2000)}
+
+/* ===== 跨页面同步 ===== */
+window.addEventListener('storage',e=>{if(e.key!==KEY)return;const prev=me(),prevBanned=prev?prev.banned:null;try{data=JSON.parse(localStorage.getItem(KEY))||data}catch(err){}if(current&&Array.isArray(data.accountNotices)&&data.accountNotices.some(n=>n.name===current)){checkAccountNotice();return}const hadUser=!!current;refresh();const nowU=me();if(hadUser&&!nowU){current='';alert('当前账号已在其他页面登录，本页面会话已失效。');showPage('home');return}if(nowU&&prevBanned===false&&nowU.banned)alert('你的账号已被管理员封禁：可以登录浏览，但无法发布帖子或回复。');if(nowU&&prevBanned===true&&!nowU.banned)alert('你的账号封禁已解除，现在可以正常发帖和回复了。');if(nowU&&document.getElementById('profile')?.classList.contains('active'))renderProfile();});
+
+/* ===== 背景音乐（网易云音乐直链 + 自定义歌单） ===== */
+const BGM_LIST=[
+ {id:'468513317',name:'As Long',artist:'Rhegency'},
+ {id:'1824020872',name:'LIGHTS',artist:'Cshmr'},
+ {id:'5257189',name:'谢谢你',artist:'蜜雪薇琪'},
+ {id:'2113892863',name:'玫瑰花的葬礼',artist:'潘雨轩'}
+];
+let bgmCustom=[];try{bgmCustom=JSON.parse(localStorage.getItem('yzj_bgm_custom')||'[]')||[]}catch(e){bgmCustom=[]}
+if(!Array.isArray(bgmCustom))bgmCustom=[];bgmCustom=bgmCustom.filter(x=>x&&/^\d+$/.test(String(x.id)));
+let bgmIdx=parseInt(localStorage.getItem('yzj_bgm_idx')||'0',10);
+let bgmUserPaused=false,bgmAutoplayArmed=false;
+function bgmAll(){return BGM_LIST.concat(bgmCustom.map(x=>({id:x.id,name:x.name||'我的音乐',artist:x.artist||'',custom:true})))}
+function bgmEl(){return document.getElementById('bgmAudio')}
+function bgmUrl(t){return 'https://music.163.com/song/media/outer/url?id='+t.id+'.mp3'}
+function bgmRender(state){
+ const list=bgmAll();if(!(bgmIdx>=0&&bgmIdx<list.length))bgmIdx=0;
+ const t=list[bgmIdx],title=document.getElementById('bgmTitle'),st=document.getElementById('bgmState'),w=document.getElementById('bgmWidget');
+ if(title)title.textContent=t.name+(t.artist?' - '+t.artist:'');
+ if(st)st.textContent=state||'点击播放';
+ if(w)w.classList.toggle('playing',!bgmEl().paused&&!bgmEl().ended);
+ renderBgmList();
+}
+function renderBgmList(){
+ const el=document.getElementById('bgmSongList');if(!el)return;const list=bgmAll();
+ el.innerHTML=list.map((t,i)=>`<div class="bgm-song ${i===bgmIdx?'active':''}" onclick="playBgmAt(${i})"><span class="nm">${i===bgmIdx?'▶ ':''}${esc(t.name)}${t.artist?' <small class="muted">'+esc(t.artist)+'</small>':''}</span>${t.custom?`<button class="del" onclick="event.stopPropagation();removeCustomBgm(${i-BGM_LIST.length})">删除</button>`:''}</div>`).join('');
+}
+function loadBgm(auto){
+ const a=bgmEl(),list=bgmAll(),t=list[bgmIdx];if(!a||!t)return;
+ a.src=bgmUrl(t);localStorage.setItem('yzj_bgm_idx',String(bgmIdx));
+ bgmRender(auto?'加载中…':'点击播放');
+ if(auto)bgmTryPlay();
+}
+function bgmTryPlay(){
+ const a=bgmEl();if(!a)return;
+ bgmUserPaused=false;
+ const p=a.play();
+ if(p&&p.catch)p.catch(()=>{bgmRender('点击播放，或按播放键');});
+}
+function armBgmAutoplay(){
+ if(bgmAutoplayArmed)return;bgmAutoplayArmed=true;
+ const start=()=>{if(!bgmUserPaused&&bgmEl()&&bgmEl().paused)bgmEl().play().catch(()=>{});};
+ document.addEventListener('pointerdown',start,{once:true});
+ document.addEventListener('keydown',start,{once:true});
+}
+function toggleBgm(){
+ const a=bgmEl();if(!a)return;
+ if(a.paused){bgmUserPaused=false;if(!a.src)a.src=bgmUrl(bgmAll()[bgmIdx]);bgmTryPlay()}
+ else{bgmUserPaused=true;a.pause();bgmRender('已暂停')}
+}
+function playBgmAt(i){const list=bgmAll();if(i<0||i>=list.length)return;bgmIdx=i;loadBgm(true)}
+function nextBgm(){bgmIdx=(bgmIdx+1)%bgmAll().length;loadBgm(true)}
+function prevBgm(){const n=bgmAll().length;bgmIdx=(bgmIdx-1+n)%n;loadBgm(true)}
+function toggleBgmPanel(){const p=document.getElementById('bgmPanel');if(p)p.classList.toggle('open')}
+function addCustomBgm(){
+ const inp=document.getElementById('bgmCustomInput'),nameIn=document.getElementById('bgmCustomName');
+ const raw=(inp.value||'').trim();const m=raw.match(/(?:id=|\/song\/|^)(\d{4,})/);const id=m?m[1]:(/^\d{4,}$/.test(raw)?raw:'');
+ if(!id){alert('请粘贴网易云歌曲链接或纯数字歌曲 ID。');return}
+ if(bgmAll().some(x=>x.id===id)){alert('这首歌已经在列表里了。');return}
+ const label=(nameIn.value||'').trim()||'我的音乐';
+ const custom={id,name:label};bgmCustom.push(custom);localStorage.setItem('yzj_bgm_custom',JSON.stringify(bgmCustom));
+ inp.value='';nameIn.value='';bgmIdx=BGM_LIST.length+bgmCustom.length-1;loadBgm(true);bgmRender('正在播放');alert('已添加到音乐列表并开始播放。');
+}
+function removeCustomBgm(ci){
+ const t=bgmCustom[ci];if(!t)return;const wasCur=(bgmIdx===BGM_LIST.length+ci);
+ bgmCustom.splice(ci,1);localStorage.setItem('yzj_bgm_custom',JSON.stringify(bgmCustom));
+ if(wasCur){bgmIdx=0;loadBgm(true)}else{if(bgmIdx>BGM_LIST.length+ci)bgmIdx--;bgmRender(bgmEl().paused?'点击播放':'正在播放')}
+}
+(function initBgm(){
+ const a=bgmEl();if(!a)return;
+ a.addEventListener('playing',()=>bgmRender('正在播放'));
+ a.addEventListener('pause',()=>{if(a.paused&&!a.ended&&!a.error)bgmRender(bgmUserPaused?'已暂停':'点击播放')});
+ a.addEventListener('ended',()=>nextBgm());
+ a.addEventListener('error',()=>{bgmRender('加载失败，点击下一首');});
+ loadBgm(false);
+})();
+
+/* ===== 启动 ===== */
+processAccountDeletions();
+if(!checkAccountNotice()){restoreSession();refresh()}
+initAccountWatcher();
+</script>
+</body>
+</html>
