@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云枢造境 · 管理后台</title>
+<style>
+:root{--bg:#070d1a;--card:#0f1b30;--line:rgba(148,163,184,.18);--text:#e6f1ff;--muted:#8fa3bf;--accent:#38bdf8;--danger:#f87171;--ok:#34d399;--warn:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1000px 500px at 85% -10%,rgba(56,189,248,.15),transparent 60%),var(--bg);color:var(--text);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:1px solid transparent;border-radius:9px;padding:9px 18px;background:linear-gradient(120deg,#38bdf8,#22d3ee);color:#04121f;font-weight:700;transition:.2s}
+button:hover{filter:brightness(1.08)}
+button.secondary{background:transparent;color:var(--text);border-color:var(--line)}
+button.danger{background:rgba(248,113,113,.14);color:#fca5a5;border-color:rgba(248,113,113,.4)}
+button.small{padding:4px 10px;font-size:12px;font-weight:600}
+input,textarea{width:100%;background:#0a1526;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit;outline:none}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line);color:#cbd5e1}
+.pill.ok{color:#6ee7b7;border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.1)}
+.pill.bad{color:#fca5a5;border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.1)}
+.pill.gold{color:#fde68a;border-color:rgba(251,191,36,.45)}
+.device-chip{display:inline-block;padding:1px 8px;border-radius:6px;font-family:ui-monospace,Consolas,monospace;font-size:12px;background:rgba(56,189,248,.12);color:#7dd3fc;border:1px solid rgba(56,189,248,.25)}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login{width:100%;max-width:380px;background:linear-gradient(180deg,#101d35,#0b1528);border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.brand{font-size:20px;font-weight:800;margin-bottom:6px}
+.brand span{color:var(--accent)}
+.login h1{font-size:22px;margin:10px 0 4px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+#loginError{color:#fca5a5;font-size:13px;min-height:20px;margin-bottom:6px}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:210px;flex:0 0 auto;background:#0a1426;border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.sidebar .brand{padding:0 8px;font-size:17px}
+.side-label{color:var(--muted);font-size:11px;padding:14px 8px 6px;letter-spacing:1px}
+.navlist{display:flex;flex-direction:column;gap:4px}
+.navbtn{background:transparent;color:var(--muted);border:0;text-align:left;padding:9px 12px;border-radius:9px;font-weight:600}
+.navbtn:hover,.navbtn.active{background:rgba(56,189,248,.14);color:#fff}
+.content{flex:1;min-width:0;padding:24px 26px 60px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.topbar h1{font-size:22px;margin:0}
+.who-box{display:flex;align-items:center;gap:10px;font-size:13px}
+.page{display:none}
+.page.active{display:block}
+.panel{background:linear-gradient(180deg,rgba(17,30,53,.95),rgba(12,22,40,.95));border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.panel h2{font-size:16px;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:16px}
+.stat{background:linear-gradient(180deg,rgba(17,30,53,.95),rgba(12,22,40,.95));border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{display:block;font-size:26px;color:#fff}
+.stat span{color:var(--muted);font-size:12px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;white-space:nowrap}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.post{background:rgba(10,21,38,.8);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.post-title{font-weight:700;color:#fff}
+.post-meta{color:var(--muted);font-size:12px;margin:4px 0 6px}
+.post-body{white-space:pre-wrap;color:#cbd5e1;font-size:13px;margin-bottom:8px}
+.notice{background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.25);border-radius:10px;padding:9px 12px;color:#bae6fd;font-size:12px;margin-top:10px}
+.empty{color:var(--muted);padding:14px 0}
+.side-ver{margin-top:20px;padding:10px 8px 0;border-top:1px solid var(--line);color:var(--muted);font-size:11px;letter-spacing:.5px}
+.admin-foot{text-align:center;color:var(--muted);font-size:12px;padding:18px 0 0;margin-top:8px;border-top:1px solid var(--line)}
+.admin-foot span{display:inline-block;padding:1px 8px;border:1px solid var(--line);border-radius:999px;color:#7dd3fc;background:rgba(56,189,248,.08)}
+@media (max-width:760px){.layout{flex-direction:column}.sidebar{width:100%;height:auto;position:static;display:flex;gap:8px;overflow-x:auto;padding:12px}.sidebar .side-label,.sidebar .brand,.side-ver{display:none}.navlist{flex-direction:row}.navbtn{white-space:nowrap}.content{padding:16px 14px 40px}}
+
+/* ===== 丝滑过渡与动画 ===== */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes shimmer{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.brand span{background:linear-gradient(90deg,#38bdf8,#22d3ee,#a5f3fc,#38bdf8);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 5s ease infinite}
+button{transition:transform .18s cubic-bezier(.22,1,.36,1),filter .2s,box-shadow .25s,background .25s,border-color .25s,color .2s}
+button:hover{transform:translateY(-1px);box-shadow:0 8px 22px -8px rgba(56,189,248,.55)}
+button.secondary:hover{box-shadow:0 6px 18px -10px rgba(148,163,184,.5)}
+button.danger:hover{box-shadow:0 8px 20px -10px rgba(248,113,113,.6)}
+button:active{transform:translateY(0) scale(.97)}
+input,textarea{transition:border-color .2s,box-shadow .2s,background .2s}
+input:focus,textarea:focus{box-shadow:0 0 0 3px rgba(56,189,248,.16)}
+.login{animation:popIn .5s cubic-bezier(.22,1,.36,1) both}
+.navbtn{position:relative;transition:background .25s,color .2s,transform .2s cubic-bezier(.22,1,.36,1)}
+.navbtn:hover{transform:translateX(3px)}
+.navbtn.active{box-shadow:inset 3px 0 0 #38bdf8}
+.page.active{animation:rise .38s cubic-bezier(.22,1,.36,1) both}
+.panel,.stat,.post{transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s,border-color .28s,background .28s}
+.panel:hover{border-color:rgba(56,189,248,.3)}
+.stat:hover{transform:translateY(-4px);border-color:rgba(56,189,248,.4);box-shadow:0 16px 34px -18px rgba(56,189,248,.45)}
+.post{animation:rise .4s cubic-bezier(.22,1,.36,1) both}
+.post:hover{border-color:rgba(56,189,248,.35);transform:translateY(-2px);box-shadow:0 14px 34px -20px rgba(56,189,248,.5)}
+.post:nth-child(2){animation-delay:.04s}.post:nth-child(3){animation-delay:.08s}.post:nth-child(4){animation-delay:.12s}
+.stat b{transition:color .25s}
+.stat:hover b{color:#7dd3fc}
+td,th{transition:background .2s}
+tbody tr:hover td{background:rgba(56,189,248,.05)}
+@media (max-width:760px){.navbtn.active{box-shadow:inset 0 -2px 0 #38bdf8}.navbtn:hover{transform:translateY(-1px)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.001s!important}}
+</style>
+</head>
+<body>
+<!-- 登录 -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login">
+    <div class="brand">云枢造境<span> · ADMIN</span></div>
+    <h1>管理员登录</h1>
+    <p class="sub">请使用工作室授权的管理员账号进入后台。</p>
+    <div class="field"><label>管理员账号</label><input id="loginName" autocomplete="username" placeholder="输入管理员账号"></div>
+    <div class="field"><label>密码</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="输入密码"></div>
+    <div id="loginError"></div>
+    <button style="width:100%" onclick="login()">进入后台</button>
+  </div>
+</div>
+
+<!-- 后台 -->
+<div id="app" class="layout hidden">
+  <aside class="sidebar">
+    <div class="brand">云枢造境<span> · ADMIN</span></div>
+    <div class="side-label">工作室管理</div>
+    <div class="navlist">
+      <button class="navbtn active" data-page="dashboard" onclick="go('dashboard')">控制台</button>
+      <button class="navbtn" data-page="users" onclick="go('users')">玩家管理</button>
+      <button class="navbtn" data-page="logins" onclick="go('logins')">登录管理</button>
+      <button class="navbtn" data-page="announcements" onclick="go('announcements')">官方消息</button>
+      <button class="navbtn" data-page="posts" onclick="go('posts')">论坛帖子</button>
+      <button class="navbtn" data-page="account" onclick="go('account')">账号设置</button>
+    </div>
+    <div class="side-ver">版本 v1.0.0</div>
+  </aside>
+  <div class="content">
+    <div class="topbar">
+      <h1 id="pageTitle">控制台</h1>
+      <div class="who-box"><span class="muted">管理员：</span><strong id="who"></strong><button class="secondary small" onclick="logout()">退出登录</button></div>
+    </div>
+
+    <section class="page active" id="dashboard">
+      <div class="stats">
+        <div class="stat"><b id="statUsers">0</b><span>玩家账号</span></div>
+        <div class="stat"><b id="statPosts">0</b><span>论坛帖子</span></div>
+        <div class="stat"><b id="statReplies">0</b><span>回复总数</span></div>
+        <div class="stat"><b id="statBanned">0</b><span>已封禁账号</span></div>
+      </div>
+      <div class="panel"><h2>最近发布的帖子</h2><div id="recentPosts"></div></div>
+    </section>
+
+    <section class="page" id="users">
+      <div class="panel">
+        <div class="toolbar"><input id="userSearch" placeholder="搜索玩家用户名…" oninput="renderUsers()"><button class="secondary small" onclick="renderUsers()">刷新列表</button><button class="secondary small" onclick="resetSecurity()">清除登录/注册限制</button></div>
+        <div class="tablewrap"><table><thead><tr><th>玩家账号</th><th>设备标识</th><th>身份</th><th>注册时间</th><th>状态</th><th>操作</th></tr></thead><tbody id="userRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="page" id="logins">
+      <div class="panel">
+        <p class="sub">查看社区玩家账号的登录设备与登录时间，可强制下线或删除登录记录。</p>
+        <div class="toolbar"><input id="loginSearch" placeholder="搜索玩家、设备标识…" oninput="renderLogins()"><button class="secondary small" onclick="renderLogins()">刷新列表</button></div>
+        <div class="tablewrap"><table><thead><tr><th>玩家</th><th>设备标识</th><th>设备</th><th>登录时间</th><th>状态</th><th>操作</th></tr></thead><tbody id="loginRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="page" id="announcements">
+      <div class="panel">
+        <h2>消息编辑器</h2>
+        <p class="sub">发布官方消息，玩家可在官网「个人中心 → 官方消息」查看。</p>
+        <div class="field"><label>消息标题</label><input id="annTitle" maxlength="60" placeholder="输入消息标题"></div>
+        <div class="field"><label>消息内容</label><textarea id="annBody" rows="5" maxlength="500" placeholder="输入消息内容"></textarea></div>
+        <button onclick="publishAnn()">发布官方消息</button>
+        <div class="notice">当前为浏览器本地数据，消息会显示在站内官方消息中。</div>
+      </div>
+      <div class="panel"><h2>已发布消息</h2><div id="annList"></div></div>
+    </section>
+
+    <section class="page" id="posts">
+      <div class="panel">
+        <div class="toolbar"><input id="postSearch" placeholder="搜索帖子标题或作者…" oninput="renderPosts()"><button class="secondary small" onclick="renderPosts()">刷新列表</button></div>
+        <div id="postList"></div>
+      </div>
+    </section>
+
+    <section class="page" id="account">
+      <div class="panel" style="max-width:520px">
+        <h2>管理员账号设置</h2>
+        <p class="sub">可修改当前登录管理员账号的用户名和密码，修改后立即生效，下次请使用新账号信息登录。</p>
+        <div class="field"><label>当前管理员账号</label><input id="accCurrent" disabled></div>
+        <div class="field"><label>新用户名</label><input id="accNewName" maxlength="18" placeholder="留空则不修改用户名"></div>
+        <div class="field"><label>新密码</label><input id="accNewPass" type="password" autocomplete="new-password" placeholder="留空则不修改密码（至少 6 位）"></div>
+        <div id="accMsg" class="muted" style="font-size:12px;min-height:20px;margin-bottom:8px"></div>
+        <button onclick="saveAdminAccount()">保存修改</button>
+      </div>
+    </section>
+    <div class="admin-foot">© 2026 云枢造境工作室 · 管理后台 · <span>版本 v1.0.0</span></div>
+  </div>
+</div>
+
+<script>
+const KEY='yzj_demo_data_v1';
+let data=null,signedAdmin='';
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function load(){
+ try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){data=null}
+ if(!data||typeof data!=='object')data={};
+ if(!Array.isArray(data.users))data.users=[];
+ if(!Array.isArray(data.posts))data.posts=[];
+ if(!Array.isArray(data.officialMsgs))data.officialMsgs=[];
+ if(!Array.isArray(data.accountNotices))data.accountNotices=[];
+ if(!data.security||typeof data.security!=='object')data.security={loginFails:{},regTimes:[]};
+ if(!data.adminSeeded){
+  [{name:'祈一',pass:'qiyi6767'},{name:'云枢造境',pass:'lqsddv'},{name:'墨龙工作室',pass:'molong'}].forEach(d=>{const a=data.users.find(u=>u.name===d.name);if(a){a.role='admin';a.banned=false}else data.users.unshift({name:d.name,pass:d.pass,role:'admin',banned:false,created:'管理员'})});
+  data.adminSeeded=true;localStorage.setItem(KEY,JSON.stringify(data));
+ }
+ data.users=data.users.filter(u=>!(u.name==='admin'&&u.pass==='demo-admin-2026'));
+ data.posts.forEach((p,i)=>{if(!p.id)p.id='post-'+i;if(!Array.isArray(p.replies))p.replies=[]});
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+
+/* ===== 登录态（localStorage 持久，更新/重开仍保留） ===== */
+function login(){load();const n=$('loginName').value.trim(),p=$('loginPass').value;const u=data.users.find(x=>x.name===n&&x.pass===p&&!x.banned&&x.role==='admin');if(!u){$('loginError').textContent='账号或密码错误，或该账号没有管理员权限。';return}$('loginError').textContent='';signedAdmin=n;sessionStorage.setItem('yzj_admin_session',n);localStorage.setItem('yzj_admin_session',n);$('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent=n;refresh()}
+function logout(){signedAdmin='';sessionStorage.removeItem('yzj_admin_session');localStorage.removeItem('yzj_admin_session');$('app').classList.add('hidden');$('loginScreen').classList.remove('hidden');$('loginPass').value=''}
+function checkSession(){load();const n=sessionStorage.getItem('yzj_admin_session')||localStorage.getItem('yzj_admin_session'),u=data.users.find(x=>x.name===n&&x.role==='admin'&&!x.banned);if(u){signedAdmin=n;sessionStorage.setItem('yzj_admin_session',n);localStorage.setItem('yzj_admin_session',n);$('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent=n;refresh()}else{sessionStorage.removeItem('yzj_admin_session');localStorage.removeItem('yzj_admin_session')}}
+
+/* ===== 导航与刷新 ===== */
+function go(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.page===id));const names={dashboard:'控制台',users:'玩家管理',logins:'登录管理',announcements:'官方消息',posts:'论坛帖子',account:'账号设置'};$('pageTitle').textContent=names[id]||'控制台';if(id==='users')renderUsers();if(id==='logins')renderLogins();if(id==='announcements')renderAnnouncements();if(id==='posts')renderPosts();if(id==='account')renderAccount();if(id==='dashboard')refresh()}
+function countReplies(list){return (list||[]).reduce((n,r)=>n+1+countReplies(r.replies||[]),0)}
+function refresh(){load();$('statUsers').textContent=data.users.filter(u=>u.role!=='admin').length;$('statPosts').textContent=data.posts.length;$('statReplies').textContent=data.posts.reduce((n,p)=>n+countReplies(p.replies||[]),0);$('statBanned').textContent=data.users.filter(u=>u.banned).length;const recent=data.posts.slice().sort((a,b)=>String(b.time||'').localeCompare(String(a.time||''))).slice(0,5);$('recentPosts').innerHTML=recent.map(p=>`<div class="post"><div class="post-title">${esc(p.title)}</div><div class="post-meta">${esc(p.author||'')} · ${esc(p.time||'')} · ${esc(p.tag||'')}</div></div>`).join('')||'<div class="empty">暂无帖子。</div>'}
+
+/* ===== 玩家管理 ===== */
+function renderUsers(){load();const q=($('userSearch')?.value||'').toLowerCase();const rows=data.users.filter(u=>(u.name||'').toLowerCase().includes(q));$('userRows').innerHTML=rows.map(u=>`<tr><td><strong>${esc(u.name)}</strong></td><td><span class="device-chip">${esc(u.deviceId||'—')}</span><br><small class="muted">${esc(u.device||'')}</small></td><td>${u.role==='admin'?'<span class="pill gold">管理员</span>':'玩家'}</td><td>${esc(u.created||'—')}</td><td>${u.banned?'<span class="pill bad">已封禁</span>':'<span class="pill ok">正常</span>'}</td><td><div class="actions">${u.role==='admin'?'<span class="muted">管理员账号</span>':`<button class="${u.banned?'':'danger'} small" onclick="toggleBan('${esc(u.name)}')">${u.banned?'解除封禁':'封禁账号'}</button><button class="danger small" onclick="deleteAccount('${esc(u.name)}')">立即注销</button>`}</div></td></tr>`).join('')||'<tr><td colspan="6" class="muted">没有匹配的玩家。</td></tr>'}
+function toggleBan(name){load();const u=data.users.find(x=>x.name===name);if(!u||u.role==='admin')return;if(!confirm((u.banned?'解除':'封禁')+'玩家 '+name+'？'))return;u.banned=!u.banned;save();renderUsers();refresh()}
+function deleteAccount(name){load();const u=data.users.find(x=>x.name===name);if(!u||u.role==='admin')return;if(!confirm('确定立即注销玩家 '+name+' 的账号？注销后该玩家将被下线并收到弹窗通知，且无法再登录。'))return;data.users=data.users.filter(x=>x.name!==name);if(!Array.isArray(data.accountNotices))data.accountNotices=[];data.accountNotices.push({name,by:'admin',time:new Date().toLocaleString(),text:'你的账号已被管理员注销，账号已失效，如有疑问请联系管理员。'});save();renderUsers();refresh();alert('已立即注销账号：'+name)}
+function resetSecurity(){load();if(!confirm('确定清除本浏览器的注册次数限制和所有账号的登录失败锁定？'))return;data.security={loginFails:{},regTimes:[]};save();alert('已清除：玩家现在可以继续注册和登录。');renderUsers()}
+
+/* ===== 登录管理 ===== */
+function renderLogins(){load();const q=($('loginSearch')?.value||'').toLowerCase();let rows=[];data.users.forEach(u=>(u.logins||[]).forEach(l=>rows.push({u,l})));rows=rows.filter(x=>[x.u.name,x.l.deviceId,x.l.device].join(' ').toLowerCase().includes(q));rows.sort((a,b)=>(b.l.ts||0)-(a.l.ts||0));$('loginRows').innerHTML=rows.map(({u,l})=>`<tr><td><strong>${esc(u.name)}</strong></td><td><span class="device-chip">${esc(l.deviceId||'—')}</span></td><td>${esc(l.device||'—')}</td><td>${esc(l.time||'—')}</td><td>${l.active&&u.sessionId===l.sid?'<span class="pill ok">在线</span>':'<span class="pill">已下线</span>'}</td><td><div class="actions">${l.active&&u.sessionId===l.sid?`<button class="danger small" onclick="forceLogout('${esc(u.name)}')">强制下线</button>`:''}<button class="secondary small" onclick="deleteLogin('${encodeURIComponent(u.name)}','${esc(l.sid)}')">删除</button></div></td></tr>`).join('')||'<tr><td colspan="6" class="muted">暂无登录记录。</td></tr>'}
+function forceLogout(name){load();const u=data.users.find(x=>x.name===name);if(!u)return;if(!confirm('确定将玩家 '+name+' 强制下线？'))return;u.sessionId='';(u.logins||[]).forEach(x=>x.active=false);save();renderLogins();renderUsers()}
+function deleteLogin(encoded,sid){load();const name=decodeURIComponent(encoded),u=data.users.find(x=>x.name===name);if(!u)return;const item=(u.logins||[]).find(x=>x.sid===sid);if(!item)return;const isAct=item.sid===u.sessionId;if(!confirm(isAct?'这是该玩家的当前在线记录，删除后会同时将其下线，确定删除？':'确定删除这条登录记录？'))return;u.logins=(u.logins||[]).filter(x=>x.sid!==sid);if(isAct)u.sessionId='';save();renderLogins();renderUsers()}
+
+/* ===== 管理员账号设置 ===== */
+function renderAccount(){load();$('accCurrent').value=signedAdmin;$('accNewName').value='';$('accNewPass').value='';$('accMsg').textContent=''}
+function saveAdminAccount(){
+ load();const u=data.users.find(x=>x.name===signedAdmin&&x.role==='admin');if(!u){alert('当前管理员账号不存在。');return}
+ const nn=($('accNewName').value||'').trim(),np=$('accNewPass').value||'',msg=$('accMsg');
+ if(!nn&&!np){msg.textContent='请填写新用户名或新密码。';return}
+ if(nn&&!/^[\u4e00-\u9fa5a-zA-Z0-9_-]{2,18}$/.test(nn)){msg.textContent='用户名需为 2–18 位中英文、数字、下划线或短横线。';return}
+ if(np&&np.length<6){msg.textContent='新密码至少需要 6 位。';return}
+ if(nn&&nn!==u.name&&data.users.some(x=>x.name===nn)){msg.textContent='这个用户名已经被占用。';return}
+ const old=u.name;
+ if(nn&&nn!==old){
+  u.name=nn;
+  const fix=list=>(list||[]).forEach(x=>{if(x.author===old)x.author=nn;if(Array.isArray(x.replies))fix(x.replies)});
+  (data.posts||[]).forEach(p=>{if(p.author===old)p.author=nn;fix(p.replies||[])});
+  (data.accountNotices||[]).forEach(n=>{if(n.name===old)n.name=nn});
+  signedAdmin=nn;sessionStorage.setItem('yzj_admin_session',nn);localStorage.setItem('yzj_admin_session',nn);$('who').textContent=nn;
+ }
+ if(np)u.pass=np;
+ save();renderAccount();alert('管理员账号信息已更新'+(nn&&nn!==old?'，新用户名为：'+nn:'')+'。');
+}
+
+/* ===== 官方消息 ===== */
+function renderAnnouncements(){load();$('annList').innerHTML=(data.officialMsgs||[]).slice().reverse().map(m=>`<div class="post"><div class="post-title">${esc(m.title)}</div><div class="post-meta">${esc(m.time||'')}</div><div class="post-body">${esc(m.body||'')}</div><div class="toolbar" style="margin:0"><button class="danger small" onclick="deleteAnn('${esc(m.id)}')">删除</button></div></div>`).join('')||'<div class="empty">暂无官方消息。</div>'}
+function publishAnn(){load();const title=$('annTitle').value.trim(),body=$('annBody').value.trim();if(!title||!body){alert('标题和内容都需要填写。');return}data.officialMsgs.push({id:'msg-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),title,body,time:new Date().toLocaleString()});save();$('annTitle').value='';$('annBody').value='';renderAnnouncements();alert('官方消息已发布，玩家可在个人中心查看。')}
+function deleteAnn(id){if(!confirm('确定删除这条官方消息？'))return;load();data.officialMsgs=data.officialMsgs.filter(m=>m.id!==id);save();renderAnnouncements()}
+
+/* ===== 论坛帖子 ===== */
+function renderPosts(){load();const q=($('postSearch')?.value||'').toLowerCase();const rows=data.posts.filter(p=>((p.title||'')+' '+(p.author||'')).toLowerCase().includes(q));$('postList').innerHTML=rows.map(p=>`<div class="post"><div class="post-title">${esc(p.title)}</div><div class="post-meta">${esc(p.author||'')} · ${esc(p.time||'')} · ${esc(p.tag||'')} · 回复 ${countReplies(p.replies||[])} 条</div><div class="post-body">${esc(p.body||'')}</div><div class="toolbar" style="margin:0"><button class="danger small" onclick="deletePost('${esc(p.id)}')">删除帖子</button></div></div>`).join('')||'<div class="empty">暂无帖子。</div>'}
+function deletePost(id){if(!confirm('确定删除这篇帖子及其全部回复？'))return;load();data.posts=data.posts.filter(p=>p.id!==id);save();renderPosts();refresh()}
+
+$('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+checkSession();
+</script>
+</body>
+</html>
